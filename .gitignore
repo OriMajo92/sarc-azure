@@ -1,0 +1,39 @@
+# ==========================================
+# Variables de entorno y secretos (NUNCA subir)
+# ==========================================
+.env
+.env.local
+.env.production
+.env.*.local
+*.pem
+*.key
+
+# ==========================================
+# Java / Maven (SARC_Backend)
+# ==========================================
+SARC_Backend/target/
+target/
+*.jar
+*.war
+*.class
+*.log
+hs_err_pid*
+
+# ==========================================
+# Node / Vite / React (SARC_Frontend)
+# ==========================================
+node_modules/
+dist/
+*.local
+
+# ==========================================
+# IDEs y Sistema Operativo
+# ==========================================
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+repomix-output.xml

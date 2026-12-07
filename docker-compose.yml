@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sarc-mysql
+    restart: unless-stopped
+    environment:
+      TZ: America/Bogota
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-proyecto_sarc_api}
+      MYSQL_USER: ${MYSQL_USER:-sarc_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-SarcLocal2026!}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-SarcRoot2026!}
+    ports:
+      - "3307:3306"
+    volumes:
+      - sarc_mysql_data:/var/lib/mysql
+      - ./Data_Base/Data_Base.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-SarcRoot2026!}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./SARC_Backend
+      dockerfile: Dockerfile
+    container_name: sarc-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      TZ: America/Bogota
+      PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-proyecto_sarc_api}?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Bogota&autoReconnect=true
+      DB_USERNAME: ${MYSQL_USER:-sarc_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-SarcLocal2026!}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173}
+      JWT_SECRET: ${JWT_SECRET:-sarc-clave-secreta-desarrollo-minimo-32-caracteres-2026}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      JPA_SHOW_SQL: "false"
+
+volumes:
+  sarc_mysql_data:
