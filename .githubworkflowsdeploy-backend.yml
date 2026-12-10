@@ -1,0 +1,39 @@
+name: Desplegar Backend SARC a Azure
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "SARC_Backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Compilar y publicar en Azure App Service
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SARC_Backend
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Ejecutar pruebas y compilar JAR
+        run: mvn -B clean package
+
+      - name: Desplegar JAR en Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: SARC_Backend/target/sarc-backend-1.0.0.jar
