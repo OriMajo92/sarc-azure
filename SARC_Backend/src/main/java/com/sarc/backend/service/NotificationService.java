@@ -181,6 +181,51 @@ public class NotificationService {
         }
     }
 
+    public boolean enviarConfirmacionCorreo(Cita cita) {
+        if (!mailEnabled) {
+            return false;
+        }
+
+        String destinatario = obtenerCorreoDestino(cita);
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (destinatario == null || destinatario.isBlank()
+                || mailSender == null || mailFrom == null || mailFrom.isBlank()) {
+            return false;
+        }
+
+        String especialidad = obtenerEspecialidad(cita);
+        String fecha = cita.getFecha().format(FORMATO_FECHA);
+        String hora = cita.getHora().format(FORMATO_HORA);
+
+        SimpleMailMessage correo = new SimpleMailMessage();
+        correo.setFrom(mailFrom);
+        correo.setTo(destinatario);
+        correo.setSubject("Confirmación de Cita Médica - SARC");
+        correo.setText(String.format(
+                "Hola %s,%n%n"
+                        + "Tu cita médica ha sido agendada correctamente en P&G Servicios Médicos:%n%n"
+                        + "- Especialidad: %s%n"
+                        + "- Médico: %s%n"
+                        + "- Fecha: %s%n"
+                        + "- Hora: %s%n%n"
+                        + "Por favor preséntate 15 minutos antes con tu documento de identidad.%n%n"
+                        + "Atentamente,%nEquipo SARC",
+                cita.getPaciente().getNombre(),
+                especialidad,
+                cita.getMedico().getNombre(),
+                fecha,
+                hora
+        ));
+
+        try {
+            mailSender.send(correo);
+            return true;
+        } catch (MailException ex) {
+            log.warn("No se pudo enviar confirmación de cita a {}: {}", destinatario, ex.getMessage());
+            return false;
+        }
+    }
+
     private String obtenerCorreoDestino(Cita cita) {
         if (cita.getCorreoContacto() != null && !cita.getCorreoContacto().isBlank()) {
             return cita.getCorreoContacto().trim();

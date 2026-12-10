@@ -85,7 +85,9 @@ public class CitaService {
         cita.setMotivo(solicitud.motivo());
         cita.setTelefonoContacto(solicitud.telefono());
         cita.setCorreoContacto(solicitud.correo());
-        return CitaResponse.from(citas.save(cita));
+        Cita citaGuardada = citas.save(cita);
+        notificaciones.enviarConfirmacionCorreo(citaGuardada);
+        return CitaResponse.from(citaGuardada);
     }
 
     @Transactional
